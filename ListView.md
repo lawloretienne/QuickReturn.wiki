@@ -1,4 +1,6 @@
-The example below shows how to set up a QuickReturn view as a header in a ListView
+**The example below demonstrates QuickReturn view as a header in a ListView**
+
+
 
 ###### QuickReturnHeaderListFragment3.java
 ```java
