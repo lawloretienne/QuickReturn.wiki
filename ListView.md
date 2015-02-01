@@ -1,40 +1,44 @@
-**The example below demonstrates QuickReturn view as a header in a ListView**
+**The example below demonstrates QuickReturn view as a header in a ListView with a snap animation**
 
 
-
-###### QuickReturnHeaderListFragment3.java
+###### QuickReturnHeaderListViewFragment.java
 ```java
-public class QuickReturnHeaderListFragment3 extends ListFragment {
+public class QuickReturnHeaderListViewFragment extends ListFragment {
 
     // region Member Variables
     private String[] mValues;
+    private QuickReturnAnimationType mQuickReturnAnimationType;
 
-    @InjectView(android.R.id.list) ListView mListView;
-    @InjectView(R.id.quick_return_tv) TextView mQuickReturnTextView;
+    @InjectView(android.R.id.list)
+    ListView mListView;
+    @InjectView(R.id.quick_return_tv)
+    TextView mQuickReturnTextView;
     // endregion
 
     // region Constructors
-    public static QuickReturnHeaderListFragment3 newInstance() {
-        QuickReturnHeaderListFragment3 fragment = new QuickReturnHeaderListFragment3();
+    public static QuickReturnHeaderListViewFragment newInstance(Bundle extras) {
+        QuickReturnHeaderListViewFragment fragment = new QuickReturnHeaderListViewFragment();
+        fragment.setRetainInstance(true);
+        fragment.setArguments(extras);
+        return fragment;
+    }
+    
+    public static QuickReturnHeaderListViewFragment newInstance() {
+        QuickReturnHeaderListViewFragment fragment = new QuickReturnHeaderListViewFragment();
         Bundle args = new Bundle();
         fragment.setArguments(args);
         return fragment;
     }
 
-    public QuickReturnHeaderListFragment3() {
+    public QuickReturnHeaderListViewFragment() {
     }
     // endregion
 
     // region Lifecycle Methods
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-
-    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_list_quick_return_header, container, false);
+        View view = inflater.inflate(R.layout.fragment_listview_quick_return_header, container, false);
         ButterKnife.inject(this, view);
         return view;
     }
@@ -45,19 +49,19 @@ public class QuickReturnHeaderListFragment3 extends ListFragment {
 
         mValues = getResources().getStringArray(R.array.countries);
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(getActivity(),
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(),
                 R.layout.list_item, R.id.item_tv, mValues);
 
         mListView.setAdapter(adapter);
 
-        // Set up the QuickReturn scroll listener
         int headerHeight = getActivity().getResources().getDimensionPixelSize(R.dimen.header_height2);
-        QuickReturnListViewOnScrollListener scrollListener = new QuickReturnListViewOnScrollListener(QuickReturnType.HEADER,
-                mQuickReturnTextView, -headerHeight, null, 0);
-        // Setting to true will slide the header and/or footer into view or slide out of view based 
-        // on what is visible in the idle scroll state
-        scrollListener.setCanSlideInIdleScrollState(true);
-        mListView.setOnScrollListener(scrollListener);
+
+        QuickReturnListViewOnScrollListener scrollListener = new QuickReturnListViewOnScrollListener.Builder(QuickReturnViewType.HEADER)
+                        .header(mQuickReturnTextView)
+                        .minHeaderTranslation(-headerHeight)
+                        .isSnappable(true)
+                        .build();
+        mListView.setOnScrollListener(mScrollListener);
     }
 
     @Override
@@ -65,11 +69,12 @@ public class QuickReturnHeaderListFragment3 extends ListFragment {
         super.onDestroyView();
         ButterKnife.reset(this);
     }
+
     // endregion
 }
 ```
 
-###### fragment_list_quick_return_header.xml
+######  fragment_listview_quick_return_header.xml
 ```xml
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
