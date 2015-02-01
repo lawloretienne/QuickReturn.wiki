@@ -1,6 +1,6 @@
 ScrollView
 
-**The example below demonstrates QuickReturn view as a footer in a ScrollView**
+**The example below demonstrates QuickReturn view as a footer in a ScrollView with a simple translate animation**
 
 
 ###### QuickReturnFragment.java
