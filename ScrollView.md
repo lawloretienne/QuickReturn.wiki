@@ -1,5 +1,3 @@
-ScrollView
-
 **The example below demonstrates QuickReturn view as a footer in a ScrollView with a simple translate animation**
 
 
@@ -8,7 +6,7 @@ ScrollView
 public class QuickReturnFragment extends Fragment {
 
     // region Member Variables
-    private QuickReturnType mQuickReturnType;
+    private QuickReturnViewType mQuickReturnViewType;
 
     @InjectView(R.id.scroll_view)
     NotifyingScrollView mNotifyingScrollView;
@@ -34,16 +32,6 @@ public class QuickReturnFragment extends Fragment {
     // endregion
 
     // region Lifecycle Methods
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if(getArguments() != null) {
-            mQuickReturnType = QuickReturnType.valueOf(getArguments().getString("QUICK_RETURN_TYPE"));
-        }
-    }
-
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -60,25 +48,13 @@ public class QuickReturnFragment extends Fragment {
         int headerTranslation = -(headerHeight);
 
         int footerTranslation = getResources().getDimensionPixelSize(R.dimen.footer_height);
-
-        switch (mQuickReturnType){
-            case HEADER:
-                mQuickReturnHeaderTextView.setVisibility(View.VISIBLE);
-                mNotifyingScrollView.setOnScrollChangedListener(new QuickReturnScrollViewOnScrollChangedListener(QuickReturnType.HEADER,
-                        mQuickReturnHeaderTextView, headerTranslation, null, 0));
-                break;
-            case FOOTER:
-                mQuickReturnFooterTextView.setVisibility(View.VISIBLE);
-                mNotifyingScrollView.setOnScrollChangedListener(new QuickReturnScrollViewOnScrollChangedListener(QuickReturnType.FOOTER,
-                        null, 0, mQuickReturnFooterTextView, footerTranslation));
-                break;
-            case BOTH:
-                mQuickReturnHeaderTextView.setVisibility(View.VISIBLE);
-                mQuickReturnFooterTextView.setVisibility(View.VISIBLE);
-                mNotifyingScrollView.setOnScrollChangedListener(new QuickReturnScrollViewOnScrollChangedListener(QuickReturnType.BOTH,
-                        mQuickReturnHeaderTextView, headerTranslation, mQuickReturnFooterTextView, footerTranslation));
-                break;
-        }
+        
+        mQuickReturnFooterTextView.setVisibility(View.VISIBLE);
+        QuickReturnScrollViewOnScrollChangedListener scrollListener = new QuickReturnScrollViewOnScrollChangedListener.Builder(QuickReturnViewType.FOOTER)
+                        .footer(mQuickReturnFooterTextView)
+                        .minFooterTranslation(footerTranslation)
+                        .build();
+        mNotifyingScrollView.setOnScrollChangedListener(scrollListener);
 
         mNotifyingScrollView.setOverScrollEnabled(false);
     }
